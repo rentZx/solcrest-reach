@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solcrest Reach — Open-World Relay Expedition</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="world-canvas" aria-label="Solcrest Reach 3D Open World"></canvas>
+
+  <div id="hud-layer">
+    <header id="compass-bar" aria-label="Directional Compass">
+      <div id="compass-track"></div>
+      <div id="compass-caret"></div>
+      <div id="region-banner">
+        <span id="region-name">Crossroads Ridge</span>
+        <span id="clock-readout">08:40 · Golden Morning</span>
+      </div>
+    </header>
+
+    <aside id="objective-panel" aria-label="Expedition Objective">
+      <div class="panel-eyebrow">EXPEDITION TASK · <span id="relay-count">0 / 5 RELAYS</span></div>
+      <h2 id="objective-title">Restore the Solis Signal Network</h2>
+      <p id="objective-detail">Follow the golden route to Cape Aurelia Lighthouse or board the Trail Rover nearby.</p>
+      <div class="objective-meta">
+        <span id="objective-dist">410 m SE</span>
+        <span id="relic-count">0 / 8 Relics</span>
+        <span id="cairn-count">0 / 6 Vistas</span>
+      </div>
+      <div id="relay-dots" aria-hidden="true"></div>
+    </aside>
+
+    <div id="minimap-shell" aria-label="Live Minimap">
+      <canvas id="minimap-canvas" width="220" height="220"></canvas>
+      <div class="minimap-footer">
+        <span id="minimap-coords">E 000 · N 150</span>
+        <span class="key-hint">M Atlas</span>
+      </div>
+    </div>
+
+    <div id="interact-prompt" class="hidden" role="status">
+      <span class="key-cap" id="interact-key">E</span>
+      <span id="interact-text">Board Trail Rover</span>
+    </div>
+
+    <div id="toast-banner" class="hidden" role="status">
+      <div class="toast-eyebrow" id="toast-eyebrow">LANDMARK DISCOVERED</div>
+      <div class="toast-title" id="toast-title">Cape Aurelia Lighthouse</div>
+      <div class="toast-sub" id="toast-sub">Coastal Signal Relay unlocked on your Atlas.</div>
+    </div>
+
+    <footer id="status-dock">
+      <div class="dock-card">
+        <div class="dock-label" id="mode-badge">ON FOOT</div>
+        <div class="dock-speed"><span id="speed-value">0</span><small>km/h</small></div>
+      </div>
+      <div class="dock-bars">
+        <div class="meter-row">
+          <span class="meter-label" id="energy-label">STAMINA</span>
+          <div class="meter-track"><div class="meter-fill" id="energy-fill"></div></div>
+        </div>
+        <div class="control-strip" id="control-strip">
+          <span><b>WASD</b> Move</span>
+          <span><b>Shift</b> Sprint / Boost</span>
+          <span><b>Space</b> Jump / Drift</span>
+          <span><b>E</b> Board / Activate</span>
+          <span><b>M</b> World Atlas</span>
+          <span><b>Tab</b> Cycle Task</span>
+          <span><b>T</b> Sun Time</span>
+          <span><b>Mouse</b> Orbit Camera</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <section id="atlas-modal" class="hidden" aria-label="Solcrest Reach World Atlas">
+    <div class="atlas-card">
+      <div class="atlas-header">
+        <div>
+          <div class="panel-eyebrow">SOLCREST REACH CARTOGRAPHY</div>
+          <h2>Regional World Atlas &amp; Route Planner</h2>
+        </div>
+        <div class="atlas-actions">
+          <span class="atlas-tip">Click anywhere on the map to plot a custom route · Click landmark to track</span>
+          <button id="atlas-clear-btn" type="button">Clear Pin</button>
+          <button id="atlas-close-btn" type="button">Close (M)</button>
+        </div>
+      </div>
+      <div class="atlas-body">
+        <div class="atlas-map-wrap">
+          <canvas id="atlas-canvas" width="580" height="580"></canvas>
+        </div>
+        <div class="atlas-sidebar">
+          <div class="sidebar-section">
+            <h3>Signal Relays &amp; Landmarks</h3>
+            <ul id="atlas-landmark-list"></ul>
+          </div>
+          <div class="sidebar-section">
+            <h3>Active Route Summary</h3>
+            <div id="atlas-route-info" class="route-info-box"></div>
+          </div>
+          <div class="sidebar-section legend-grid">
+            <span><i class="swatch swatch-road"></i> Highway / Trail</span>
+            <span><i class="swatch swatch-route"></i> Active Route</span>
+            <span><i class="swatch swatch-sea"></i> Sea Lane</span>
+            <span><i class="swatch swatch-rover"></i> Trail Rover</span>
+            <span><i class="swatch swatch-skiff"></i> Harbor Skiff</span>
+            <span><i class="swatch swatch-relay"></i> Signal Relay</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="title-overlay" aria-label="Solcrest Reach Title Screen">
+    <div class="title-card">
+      <div class="title-kicker">OPEN-WORLD EXPEDITION · SOLIS BASIN</div>
+      <h1>SOLCREST REACH</h1>
+      <p class="title-lead">
+        Cross six sunlit biomes on foot, by off-road Trail Rover, or across Azure Bay by Harbor Skiff.
+        Chart the roads, gather ancient supply relics, and awaken all five Signal Relays culminating at Solcrest Spire.
+      </p>
+      <div class="title-features">
+        <div><strong>7 Landmarks</strong><span>Lighthouse, Windmills, Redarch Viaduct, Observatory &amp; Spire</span></div>
+        <div><strong>3 Traversal Modes</strong><span>Courier on foot, 4x4 Trail Rover &amp; Coastal Skiff</span></div>
+        <div><strong>Live Atlas Routing</strong><span>Plot any waypoint over roads, canyons &amp; bay lanes</span></div>
+      </div>
+      <div class="title-actions">
+        <button id="start-btn" type="button" class="primary-btn">Begin Expedition</button>
+        <button id="mute-btn" type="button" class="ghost-btn">Audio: On</button>
+      </div>
+      <div class="title-foot">WASD / Arrows move · Drag or move mouse to steer camera · E board vehicles &amp; activate relays · M World Atlas</div>
+    </div>
+  </section>
+
+  <section id="victory-overlay" class="hidden" aria-label="Expedition Complete">
+    <div class="title-card victory-card">
+      <div class="title-kicker">ALL FIVE RELAYS RESONATING</div>
+      <h2>SOLCREST SPIRE AWAKENED</h2>
+      <p id="victory-summary" class="title-lead"></p>
+      <div class="title-actions">
+        <button id="continue-btn" type="button" class="primary-btn">Continue Free Roam</button>
+        <button id="restart-btn" type="button" class="ghost-btn">New Expedition</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="error-fallback" class="hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
